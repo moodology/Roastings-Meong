@@ -1,0 +1,226 @@
+<div id="cat-wrapper" class="light">
+  <img id="cat" src="cat-idle.png" alt="cat">
+
+  <!-- zones -->
+  <div class="zone head"></div>
+  <div class="zone belly"></div>
+  <div class="zone feet"></div>
+
+  <!-- bubble -->
+  <div id="bubble">
+    <span id="text">Klik gue. Gue lagi jujur hari ini.</span>
+  </div>
+</div>
+
+<div id="controls">
+  <button id="followToggle">Follow: OFF</button>
+  <button id="themeToggle">🌙 Dark</button>
+</div>
+
+<audio id="meow" src="meow.mp3" preload="auto"></audio>
+
+<style>
+  body {
+    margin: 0;
+    height: 200vh;
+    font-family: sans-serif;
+    transition: background 0.3s ease;
+  }
+
+  /* wrapper */
+  #cat-wrapper {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220px;
+    max-width: 70vw;
+    z-index: 9999;
+    cursor: grab;
+  }
+
+  #cat {
+    width: 100%;
+    display: block;
+    transition: transform 0.15s;
+  }
+
+  .zone {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .head { top: 0; height: 35%; }
+  .belly { top: 35%; height: 35%; }
+  .feet { top: 70%; height: 30%; }
+
+  /* 💬 bubble */
+  #bubble {
+    position: absolute;
+    bottom: 115%;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    padding: 14px 18px;
+    border-radius: 16px;
+    font-size: 16px;
+    max-width: 260px;
+    text-align: center;
+    line-height: 1.4;
+    transition: all 0.25s ease;
+  }
+
+  #bubble.show {
+    transform: translateX(-50%) scale(1);
+  }
+
+  #bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px;
+    border-style: solid;
+  }
+
+  /* 🌞 LIGHT MODE */
+  .light #bubble {
+    background: #ffffff;
+    color: #222;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  }
+
+  .light #bubble::after {
+    border-color: #ffffff transparent transparent transparent;
+  }
+
+  /* 🌙 DARK MODE */
+  .dark #bubble {
+    background: #1e1e1e;
+    color: #f5f5f5;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+
+  .dark #bubble::after {
+    border-color: #1e1e1e transparent transparent transparent;
+  }
+
+  /* controls */
+  #controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 8px;
+  }
+
+  #controls button {
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 480px) {
+    #cat-wrapper {
+      width: 160px;
+    }
+
+    #bubble {
+      font-size: 14px;
+      padding: 10px 14px;
+      max-width: 200px;
+    }
+  }
+</style>
+
+<script>
+const catWrapper = document.getElementById("cat-wrapper");
+const cat = document.getElementById("cat");
+const bubble = document.getElementById("bubble");
+const text = document.getElementById("text");
+const meow = document.getElementById("meow");
+
+const followToggle = document.getElementById("followToggle");
+const themeToggle = document.getElementById("themeToggle");
+
+let isDragging = false;
+let offsetX, offsetY;
+let followMode = false;
+let darkMode = false;
+
+// roast
+const roasts = [
+  "Lo sibuk? Atau cuma kelihatan sibuk?",
+  "Lo capek? Atau cuma males?",
+  "Overthinking mulu, tapi gak mulai.",
+  "Scroll lagi? Gak capek?",
+  "Hari habis. Lo ngapain aja?",
+  "Potensi gede. Diparkir."
+];
+
+function trigger() {
+  const randomText = roasts[Math.floor(Math.random() * roasts.length)];
+  text.innerText = randomText;
+
+  cat.style.transform = "scale(1.1)";
+  setTimeout(() => cat.style.transform = "scale(1)", 150);
+
+  bubble.classList.add("show");
+  setTimeout(() => bubble.classList.remove("show"), 2500);
+
+  meow.currentTime = 0;
+  meow.playbackRate = 0.9 + Math.random() * 0.3;
+  meow.play();
+}
+
+// click zones
+document.querySelectorAll(".zone").forEach(z => {
+  z.onclick = trigger;
+});
+
+// drag
+catWrapper.addEventListener("mousedown", (e) => {
+  isDragging = true;
+  offsetX = e.clientX - catWrapper.offsetLeft;
+  offsetY = e.clientY - catWrapper.offsetTop;
+});
+
+document.addEventListener("mouseup", () => isDragging = false);
+
+document.addEventListener("mousemove", (e) => {
+  if (isDragging && !followMode) {
+    catWrapper.style.left = (e.clientX - offsetX) + "px";
+    catWrapper.style.top = (e.clientY - offsetY) + "px";
+  }
+
+  if (followMode) {
+    catWrapper.style.left = (e.clientX - 110) + "px";
+    catWrapper.style.top = (e.clientY - 110) + "px";
+  }
+});
+
+// follow toggle
+followToggle.onclick = () => {
+  followMode = !followMode;
+  followToggle.innerText = "Follow: " + (followMode ? "ON" : "OFF");
+};
+
+// 🌙 theme toggle
+themeToggle.onclick = () => {
+  darkMode = !darkMode;
+
+  if (darkMode) {
+    catWrapper.classList.remove("light");
+    catWrapper.classList.add("dark");
+    document.body.style.background = "#111";
+    themeToggle.innerText = "☀️ Light";
+  } else {
+    catWrapper.classList.remove("dark");
+    catWrapper.classList.add("light");
+    document.body.style.background = "#fff";
+    themeToggle.innerText = "🌙 Dark";
+  }
+};
+</script>
